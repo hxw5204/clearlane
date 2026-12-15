@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ClearLane — Automated compliance checks for Amazon sellers and US importers</title>
+<meta name="description" content="ClearLane checks supplement listing copy against FDA/FTC claim rules and gets importer CPSC certificate files ready. Every finding cites the rule. Items we can't settle are marked UNRESOLVED, never guessed.">
+<style>
+:root{
+  --ink:#101d17; --ink2:#33443b; --mut:#5c6f65; --accent:#0a7c5c; --accent-d:#075c44;
+  --bg:#f7f6f1; --card:#ffffff; --line:#e3e0d2; --hard:#b3261e; --hard-bg:#fdecea;
+  --med:#8a5a00; --med-bg:#fdf3e0; --ok:#0a7c5c; --ok-bg:#e7f4ee;
+  --unres:#5b4a8a; --unres-bg:#efebfa;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg);line-height:1.55}
+.wrap{max-width:1080px;margin:0 auto;padding:0 22px}
+a{color:var(--accent-d)}
+header{position:sticky;top:0;background:rgba(247,246,241,.92);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);z-index:10}
+.hbar{display:flex;justify-content:space-between;align-items:center;padding:14px 0}
+.logo{font-weight:800;font-size:22px;letter-spacing:-.02em}
+.logo span{color:var(--accent)}
+.hnav{display:flex;gap:20px;align-items:center;font-size:15px}
+.hnav a{text-decoration:none;color:var(--ink2);font-weight:600}
+.btn{display:inline-block;background:var(--accent);color:#fff;border:1px solid var(--accent);padding:11px 20px;border-radius:10px;font-weight:700;text-decoration:none;font-size:15px;cursor:pointer}
+.btn:hover{background:var(--accent-d)}
+.btn.ghost{background:transparent;color:var(--accent-d)}
+.btn.disabled{background:#cfd4cd;border-color:#cfd4cd;color:#5c6f65;cursor:not-allowed}
+.hero{padding:64px 0 8px}
+.eyebrow{font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--accent-d)}
+h1{font-size:clamp(32px,5.2vw,54px);line-height:1.07;letter-spacing:-.02em;margin:14px 0 16px;max-width:820px}
+.sub{font-size:19px;color:var(--ink2);max-width:720px;margin:0 0 26px}
+.cta-row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.cta-note{font-size:13.5px;color:var(--mut);margin-top:12px;max-width:640px}
+h2{font-size:clamp(24px,3.4vw,32px);letter-spacing:-.01em;margin:56px 0 8px}
+.lede{color:var(--ink2);max-width:720px;margin:0 0 22px;font-size:16.5px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
+.card h3{margin:0 0 8px;font-size:17px}
+.card p{margin:0;color:var(--ink2);font-size:15px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;counter-reset:step}
+.step{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
+.step .n{display:inline-flex;width:30px;height:30px;border-radius:50%;background:var(--accent);color:#fff;font-weight:800;align-items:center;justify-content:center;margin-bottom:10px}
+.step h3{margin:0 0 6px;font-size:16.5px}
+.step p{margin:0;color:var(--ink2);font-size:15px}
+.price-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.price-card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:26px;display:flex;flex-direction:column}
+.price-card.pop{border:2px solid var(--accent)}
+.price{font-size:40px;font-weight:800;letter-spacing:-.02em}
+.price small{font-size:16px;font-weight:600;color:var(--mut)}
+.price-card ul{margin:14px 0 20px;padding-left:19px;color:var(--ink2);font-size:15px}
+.price-card ul li{margin-bottom:7px}
+.price-card .btn{margin-top:auto;text-align:center}
+.tag{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--accent-d);background:var(--ok-bg);border-radius:999px;padding:4px 10px;margin-bottom:12px;width:fit-content}
+/* sample report */
+.sample{background:var(--ink);border-radius:22px;padding:30px;margin-top:6px}
+.sample h3{color:#eef5f1;margin:0 0 4px;font-size:20px}
+.sample .cap{color:#a9bcb1;font-size:14px;margin:0 0 20px}
+.finding{background:#fff;border-radius:14px;padding:18px 20px;margin-bottom:14px}
+.finding .top{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.chip{font-size:12px;font-weight:800;letter-spacing:.06em;padding:3px 9px;border-radius:999px;text-transform:uppercase}
+.chip.hard{background:var(--hard-bg);color:var(--hard)}
+.chip.med{background:var(--med-bg);color:var(--med)}
+.chip.unres{background:var(--unres-bg);color:var(--unres)}
+.finding .fname{font-weight:700}
+.finding blockquote{margin:8px 0;padding:10px 14px;background:#f4f2ea;border-left:3px solid var(--accent);border-radius:0 8px 8px 0;font-size:15px}
+.finding p{margin:6px 0;font-size:15px;color:var(--ink2)}
+.finding .fix{color:var(--ink)}
+.finding .fix b{color:var(--accent-d)}
+.finding cite{display:block;font-style:normal;font-size:12.5px;color:var(--mut);margin-top:8px}
+.sample .more{color:#a9bcb1;font-size:14px;margin:14px 0 0}
+.sample .more a{color:#8fd8bd}
+.bounds{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px}
+.bounds ul{margin:8px 0 0;padding-left:19px;color:var(--ink2);font-size:15px}
+.bounds li{margin-bottom:7px}
+footer{border-top:1px solid var(--line);margin-top:64px;padding:30px 0 44px;color:var(--mut);font-size:13.5px;line-height:1.65}
+@media (max-width:640px){
+  .hero{padding-top:40px}
+  .hnav a:not(.btn){display:none}
+  .sample{padding:20px}
+}
+</style>
+</head>
+<body>
+
+<header><div class="wrap hbar">
+  <div class="logo">Clear<span>Lane</span></div>
+  <nav class="hnav">
+    <a href="#what">What we check</a>
+    <a href="#how">How it works</a>
+    <a href="#pricing">Pricing</a>
+    <a href="#sample">Sample report</a>
+    <a href="zh/">中文</a>
+    <a class="btn" href="mailto:hxw5204@gmail.com?subject=ClearLane%20check%20request">Start a check</a>
+  </nav>
+</div></header>
+
+<div class="wrap">
+
+<section class="hero">
+  <div class="eyebrow">For Amazon supplement sellers &amp; US importers</div>
+  <h1>Your listing copy, checked against the rules. Line by line.</h1>
+  <p class="sub">ClearLane runs an automated compliance check on your Amazon supplement listing — claims, facts panel, documents, Prop&nbsp;65 exposure — and hands you a fix list where every finding quotes the rule behind it. What the rules can't settle, we mark <b>UNRESOLVED</b> and hand back to you. We never guess, and no human reviewer dresses up a judgment call as a finding.</p>
+  <div class="cta-row">
+    <a class="btn" href="#pricing">See pricing</a>
+    <a class="btn ghost" href="#sample">Read a sample report</a>
+  </div>
+  <p class="cta-note">Online checkout opens as soon as our payment provider finishes its review — the button below will go live the same day. Until then, email us and we start your check manually, same price, same two-business-day clock.</p>
+</section>
+
+<h2 id="what">What the check covers</h2>
+<p class="lede">One ASIN, checked four ways. The report is the product: prioritized, cited, and short enough to act on.</p>
+<div class="grid">
+  <div class="card"><h3>Claims vs. FDA &amp; FTC rules</h3><p>Title, bullets, description and A+ copy you supply, checked against versioned FDA/FTC claim rules — disease claims, drug-mechanism language (GLP-1 included), missing DSHEA disclaimers, unsubstantiated wording.</p></div>
+  <div class="card"><h3>Copy × facts panel × documents</h3><p>Your listing copy is reconciled against your Supplement Facts panel and the label material you send. A headline amount the panel doesn't support is the kind of mismatch Amazon's current policy flags first.</p></div>
+  <div class="card"><h3>Document readiness</h3><p>cGMP certificate and, where your category requires it, finished-product testing documents — checked for names, dates, product match and missing pieces. Identity and form only. We do not authenticate documents.</p></div>
+  <div class="card"><h3>Proposition 65 exposure</h3><p>Twelve months of 60-day notice activity for your category and its named chemicals, whether a warning is present on your listing and label, and whether it uses the current short form. An exposure signal — not a legal determination.</p></div>
+</div>
+
+<h2 id="how">How it works</h2>
+<div class="steps">
+  <div class="step"><span class="n">1</span><h3>Pay and send your ASIN</h3><p>Checkout (or email, while checkout is in review). Send the ASIN plus label files and certificates you want checked.</p></div>
+  <div class="step"><span class="n">2</span><h3>We run the check</h3><p>Automated, against the current rule library. The two-business-day clock starts when payment and complete materials are both in.</p></div>
+  <div class="step"><span class="n">3</span><h3>You get the fix list</h3><p>Findings in priority order, each with the rule text and the fix direction. One automated recheck of the same ASIN within 30 days is included.</p></div>
+</div>
+
+<h2 id="pricing">Pricing</h2>
+<p class="lede">Flat prices. No per-order percentages, no hourly billing.</p>
+<div class="price-grid">
+  <div class="price-card pop">
+    <span class="tag">Most sellers start here</span>
+    <div class="price">$29<small> /month</small></div>
+    <ul>
+      <li><b>First month includes a full Fix Pack</b> for one ASIN</li>
+      <li>Monthly automated recheck of the copy you send us, with a diff of what changed</li>
+      <li>Rule updates trigger a recheck of your last supplied copy</li>
+      <li>Prop 65 exposure section included</li>
+      <li>UNRESOLVED list on every report — nothing silently passed</li>
+      <li>Cancel anytime</li>
+    </ul>
+    <a class="btn disabled" aria-disabled="true">Checkout opening shortly</a>
+  </div>
+  <div class="price-card">
+    <span class="tag">One listing, one time</span>
+    <div class="price">$59<small> one-time</small></div>
+    <ul>
+      <li>Full Fix Pack for one ASIN</li>
+      <li>Claims, facts-panel reconciliation, document readiness, Prop 65 section</li>
+      <li>One automated recheck within 30 days</li>
+      <li>Delivered within two business days of payment + complete materials</li>
+    </ul>
+    <a class="btn disabled" aria-disabled="true">Checkout opening shortly</a>
+  </div>
+  <div class="price-card">
+    <span class="tag">For importers</span>
+    <div class="price">$299<small> setup</small></div>
+    <ul>
+      <li>CPSC certificate file setup for children's-product importers</li>
+      <li><b>Fully credited</b> toward your first managed-plan period</li>
+      <li><b>Guarantee:</b> if CPSC rejects a filing over our data or format error, we refund the managed fee for that filing</li>
+      <li>Registry field-mapping handoff pack included</li>
+    </ul>
+    <a class="btn ghost" href="mailto:hxw5204@gmail.com?subject=ClearLane%20CPSC%20setup">Talk to us first</a>
+  </div>
+</div>
+<p class="cta-note">Payment buttons activate the moment our provider's review clears. The prices above are the prices — email orders today are honored at the same numbers.</p>
+
+<h2 id="sample">What a report looks like</h2>
+<p class="lede">Excerpt from a real engine run — a berberine listing, brand details removed. Two findings, one unresolved item. The full report also carries the reconciliation table, document readiness and the Prop 65 section.</p>
+<div class="sample">
+  <h3>Fix Pack — sample excerpt</h3>
+  <p class="cap">Conclusion first: 2 findings. Fix #1 before anything else.</p>
+
+  <div class="finding">
+    <div class="top"><span class="chip hard">Fix first</span><span class="fname">Title amount doesn't match the facts panel</span></div>
+    <blockquote>Title: “1300mg Berberine” — panel declares 1,000&nbsp;mg for that ingredient. The 1,300 figure is the total of all panel rows: a blend total presented as one ingredient's amount.</blockquote>
+    <p class="fix"><b>Fix:</b> match the title figure to the panel for the named ingredient — or restate the headline as the blend total, labeled as a blend.</p>
+    <cite>Rule: Amazon Seller Central dietary-supplement policy (copy-vs-facts); 21 U.S.C. §343; 21 CFR 101.36.</cite>
+  </div>
+
+  <div class="finding">
+    <div class="top"><span class="chip med">Fix next</span><span class="fname">Drug-mechanism language in the title</span></div>
+    <blockquote>Title also carries “GLP-1” — the mechanism of a prescription drug class, in a supplement listing.</blockquote>
+    <p class="fix"><b>Fix:</b> remove GLP-1 mechanism language from title and copy.</p>
+    <cite>Rule: 21 CFR 101.93(g); FTC Health Products Compliance Guidance (2022).</cite>
+  </div>
+
+  <div class="finding">
+    <div class="top"><span class="chip unres">Unresolved</span><span class="fname">TIC verification status — not determined</span></div>
+    <p>This category requires finished-product testing through an Amazon-authorized TIC. That status isn't publicly checkable from listing copy, so we don't call it either way. Send the testing report and the recheck settles it.</p>
+    <cite>Marked “not determined — needs your confirmation,” per our UNRESOLVED policy.</cite>
+  </div>
+
+  <p class="more">Full sample report: <a href="sample-report.html">sample-report.html</a> (web version — use your browser's Print → Save as PDF if you need a PDF copy)</p>
+</div>
+
+<h2>The boundaries, in writing</h2>
+<div class="bounds">
+  <ul>
+    <li><b>Automated, not legal advice.</b> ClearLane is a software check against a versioned rule library. It does not replace a regulatory lawyer.</li>
+    <li><b>No human-review tier.</b> We don't sell one. Findings come from the rules and your documents; anything they can't settle is listed as UNRESOLVED.</li>
+    <li><b>We don't authenticate documents, submit anything to Amazon or a TIC, or guarantee Amazon's decision.</b> Anyone who promises you the last one is selling something else.</li>
+    <li><b>Your documents stay yours.</b> Materials you send are used to run your check and produce your report. Nothing else.</li>
+  </ul>
+</div>
+
+</div>
+
+<footer><div class="wrap">
+  ClearLane is operated by Haosen Wang, Fitchburg, Wisconsin, USA. Contact: <a href="mailto:hxw5204@gmail.com">hxw5204@gmail.com</a><br>
+  Checks are automated and reports are generated by software against a versioned rule library. No part of this site is legal advice.<br>
+  © 2026 ClearLane. Prices in USD.
+</div></footer>
+
+<script>
+/* First-party visit counter: no cookies, no fingerprinting — one anonymous
+   count per page view, sent to our own stats service. */
+(function(){try{var i=new Image();i.src="https://grip-stuffy-flyaway.ngrok-free.dev/clearlane/beacon?p=home-en&t="+Date.now();}catch(e){}})();
+</script>
+</body>
+</html>

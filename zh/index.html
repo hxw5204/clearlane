@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ClearLane — 亚马逊卖家与美国进口商的自动合规检查</title>
+<meta name="description" content="ClearLane 按 FDA/FTC 宣称规则逐行检查膳食补充剂 Listing 文案，并为进口商备好 CPSC 证书档案。每条结论都引用规则原文；规则定不了的，标注 UNRESOLVED 交回商家，绝不猜测。">
+<style>
+:root{
+  --ink:#101d17; --ink2:#33443b; --mut:#5c6f65; --accent:#0a7c5c; --accent-d:#075c44;
+  --bg:#f7f6f1; --card:#ffffff; --line:#e3e0d2; --hard:#b3261e; --hard-bg:#fdecea;
+  --med:#8a5a00; --med-bg:#fdf3e0; --ok:#0a7c5c; --ok-bg:#e7f4ee;
+  --unres:#5b4a8a; --unres-bg:#efebfa;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);background:var(--bg);line-height:1.65}
+.wrap{max-width:1080px;margin:0 auto;padding:0 22px}
+a{color:var(--accent-d)}
+header{position:sticky;top:0;background:rgba(247,246,241,.92);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);z-index:10}
+.hbar{display:flex;justify-content:space-between;align-items:center;padding:14px 0}
+.logo{font-weight:800;font-size:22px;letter-spacing:-.02em}
+.logo span{color:var(--accent)}
+.hnav{display:flex;gap:20px;align-items:center;font-size:15px}
+.hnav a{text-decoration:none;color:var(--ink2);font-weight:600}
+.btn{display:inline-block;background:var(--accent);color:#fff;border:1px solid var(--accent);padding:11px 20px;border-radius:10px;font-weight:700;text-decoration:none;font-size:15px;cursor:pointer}
+.btn:hover{background:var(--accent-d)}
+.btn.ghost{background:transparent;color:var(--accent-d)}
+.btn.disabled{background:#cfd4cd;border-color:#cfd4cd;color:#5c6f65;cursor:not-allowed}
+.hero{padding:64px 0 8px}
+.eyebrow{font-size:13px;font-weight:700;letter-spacing:.14em;color:var(--accent-d)}
+h1{font-size:clamp(30px,5vw,50px);line-height:1.2;letter-spacing:-.01em;margin:14px 0 16px;max-width:820px}
+.sub{font-size:18px;color:var(--ink2);max-width:720px;margin:0 0 26px}
+.cta-row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.cta-note{font-size:13.5px;color:var(--mut);margin-top:12px;max-width:640px}
+h2{font-size:clamp(23px,3.2vw,30px);letter-spacing:-.01em;margin:56px 0 8px}
+.lede{color:var(--ink2);max-width:720px;margin:0 0 22px;font-size:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
+.card h3{margin:0 0 8px;font-size:17px}
+.card p{margin:0;color:var(--ink2);font-size:15px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;counter-reset:step}
+.step{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
+.step .n{display:inline-flex;width:30px;height:30px;border-radius:50%;background:var(--accent);color:#fff;font-weight:800;align-items:center;justify-content:center;margin-bottom:10px}
+.step h3{margin:0 0 6px;font-size:16.5px}
+.step p{margin:0;color:var(--ink2);font-size:15px}
+.price-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.price-card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:26px;display:flex;flex-direction:column}
+.price-card.pop{border:2px solid var(--accent)}
+.price{font-size:40px;font-weight:800;letter-spacing:-.02em}
+.price small{font-size:16px;font-weight:600;color:var(--mut)}
+.price-card ul{margin:14px 0 20px;padding-left:19px;color:var(--ink2);font-size:15px}
+.price-card ul li{margin-bottom:7px}
+.price-card .btn{margin-top:auto;text-align:center}
+.tag{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.08em;color:var(--accent-d);background:var(--ok-bg);border-radius:999px;padding:4px 10px;margin-bottom:12px;width:fit-content}
+.sample{background:var(--ink);border-radius:22px;padding:30px;margin-top:6px}
+.sample h3{color:#eef5f1;margin:0 0 4px;font-size:20px}
+.sample .cap{color:#a9bcb1;font-size:14px;margin:0 0 20px}
+.finding{background:#fff;border-radius:14px;padding:18px 20px;margin-bottom:14px}
+.finding .top{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.chip{font-size:12px;font-weight:800;letter-spacing:.06em;padding:3px 9px;border-radius:999px}
+.chip.hard{background:var(--hard-bg);color:var(--hard)}
+.chip.med{background:var(--med-bg);color:var(--med)}
+.chip.unres{background:var(--unres-bg);color:var(--unres)}
+.finding .fname{font-weight:700}
+.finding blockquote{margin:8px 0;padding:10px 14px;background:#f4f2ea;border-left:3px solid var(--accent);border-radius:0 8px 8px 0;font-size:15px}
+.finding p{margin:6px 0;font-size:15px;color:var(--ink2)}
+.finding .fix{color:var(--ink)}
+.finding .fix b{color:var(--accent-d)}
+.finding cite{display:block;font-style:normal;font-size:12.5px;color:var(--mut);margin-top:8px}
+.sample .more{color:#a9bcb1;font-size:14px;margin:14px 0 0}
+.sample .more a{color:#8fd8bd}
+.bounds{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px}
+.bounds ul{margin:8px 0 0;padding-left:19px;color:var(--ink2);font-size:15px}
+.bounds li{margin-bottom:7px}
+footer{border-top:1px solid var(--line);margin-top:64px;padding:30px 0 44px;color:var(--mut);font-size:13.5px;line-height:1.65}
+@media (max-width:640px){
+  .hero{padding-top:40px}
+  .hnav a:not(.btn){display:none}
+  .sample{padding:20px}
+}
+</style>
+</head>
+<body>
+
+<header><div class="wrap hbar">
+  <div class="logo">Clear<span>Lane</span></div>
+  <nav class="hnav">
+    <a href="#what">检查什么</a>
+    <a href="#how">怎么运作</a>
+    <a href="#pricing">价格</a>
+    <a href="#sample">样例报告</a>
+    <a href="../">English</a>
+    <a class="btn" href="mailto:hxw5204@gmail.com?subject=ClearLane%20%E6%A3%80%E6%9F%A5%E7%94%B3%E8%AF%B7">开始一次检查</a>
+  </nav>
+</div></header>
+
+<div class="wrap">
+
+<section class="hero">
+  <div class="eyebrow">面向亚马逊补充剂卖家与美国进口商</div>
+  <h1>你的 Listing 文案，按规则逐行查。</h1>
+  <p class="sub">ClearLane 对你的亚马逊补充剂 Listing 做一次自动合规检查 —— 宣称、成分事实表、文件、加州 Prop 65 暴露面 —— 给你一份修复清单，每条结论都引用它依据的规则原文。规则定不了的，我们标注 <b>UNRESOLVED（未裁定）</b> 交回给你。我们从不猜测，也没有人工复核把主观判断包装成结论。</p>
+  <div class="cta-row">
+    <a class="btn" href="#pricing">看价格</a>
+    <a class="btn ghost" href="#sample">读一份样例报告</a>
+  </div>
+  <p class="cta-note">在线结账等支付服务商审核通过后当天开通。在此之前，发邮件给我们即可按同样的价格、同样的两个工作日时限人工启动你的检查。</p>
+</section>
+
+<h2 id="what">检查覆盖什么</h2>
+<p class="lede">一个 ASIN，四路检查。报告就是产品：按优先级排、带原文引用、短到能直接照着改。</p>
+<div class="grid">
+  <div class="card"><h3>宣称 vs. FDA 与 FTC 规则</h3><p>你提供的标题、五点、描述和 A+ 文案，对照版本化的 FDA/FTC 宣称规则逐条查 —— 疾病宣称、药物机制类措辞（含 GLP-1）、缺失的 DSHEA 免责声明、无依据表述。</p></div>
+  <div class="card"><h3>文案 × 事实表 × 文件三方对账</h3><p>Listing 文案与你的 Supplement Facts 成分表、你发来的标签材料逐项对账。标题里的数字在成分表里找不到支撑 —— 这正是亚马逊现行政策最先标记的那类不一致。</p></div>
+  <div class="card"><h3>文件就绪检查</h3><p>cGMP 证书，以及你所在品类要求时的成品检测文件 —— 查名称、日期、产品对应和缺件。只查身份与形式，我们不鉴别文件真伪。</p></div>
+  <div class="card"><h3>加州 Prop 65 暴露面</h3><p>你的品类及其点名化学物质近 12 个月的 60 天通知活动、你的 Listing 和标签上有没有警示、警示是不是现行短格式。这是一个暴露信号，不是法律认定。</p></div>
+</div>
+
+<h2 id="how">怎么运作</h2>
+<div class="steps">
+  <div class="step"><span class="n">1</span><h3>付款并发送 ASIN</h3><p>结账（审核期间可先用邮件）。把 ASIN 连同你要查的标签文件和证书发给我们。</p></div>
+  <div class="step"><span class="n">2</span><h3>我们运行检查</h3><p>全自动，对照当前规则库。两个工作日的时限从付款和完整材料都到齐时起算。</p></div>
+  <div class="step"><span class="n">3</span><h3>你收到修复清单</h3><p>结论按优先级排，每条带规则原文和修复方向。同一个 ASIN 在 30 天内含一次自动复检。</p></div>
+</div>
+
+<h2 id="pricing">价格</h2>
+<p class="lede">一口价。没有按单抽成，没有按小时计费。</p>
+<div class="price-grid">
+  <div class="price-card pop">
+    <span class="tag">多数卖家从这里开始</span>
+    <div class="price">$29<small> /月</small></div>
+    <ul>
+      <li><b>首月包含一个 ASIN 的完整 Fix Pack</b></li>
+      <li>每月对你发来的当前文案自动复检一次，并给出变更 diff</li>
+      <li>规则更新时，以你最近一次供入的文案触发复检</li>
+      <li>含 Prop 65 暴露面一节</li>
+      <li>每份报告都有 UNRESOLVED 清单 —— 没有条目会被悄悄放行</li>
+      <li>随时可取消</li>
+    </ul>
+    <a class="btn disabled" aria-disabled="true">结账即将开通</a>
+  </div>
+  <div class="price-card">
+    <span class="tag">单个 Listing，一次性</span>
+    <div class="price">$59<small> 一次性</small></div>
+    <ul>
+      <li>一个 ASIN 的完整 Fix Pack</li>
+      <li>宣称、事实表对账、文件就绪、Prop 65 一节</li>
+      <li>30 天内含一次自动复检</li>
+      <li>付款 + 完整材料到齐后两个工作日内交付</li>
+    </ul>
+    <a class="btn disabled" aria-disabled="true">结账即将开通</a>
+  </div>
+  <div class="price-card">
+    <span class="tag">面向进口商</span>
+    <div class="price">$299<small> 建档费</small></div>
+    <ul>
+      <li>为儿童产品进口商建 CPSC 证书档案</li>
+      <li><b>全额抵扣</b>你的首期托管费用</li>
+      <li><b>担保：</b>若因我方数据或格式错误被 CPSC 退回，该笔托管费全额退还</li>
+      <li>含 Registry 字段映射交接包</li>
+    </ul>
+    <a class="btn ghost" href="mailto:hxw5204@gmail.com?subject=ClearLane%20CPSC%20%E5%BB%BA%E6%A1%A3">先和我们聊聊</a>
+  </div>
+</div>
+<p class="cta-note">支付按钮在服务商审核通过的当天激活。上面就是正式价格 —— 今天用邮件下单，按同样的数字执行。</p>
+
+<h2 id="sample">报告长什么样</h2>
+<p class="lede">节选自一次真实引擎运行 —— 一个小檗碱（berberine）Listing，品牌信息已去除。两条结论，一条未裁定。完整报告还包括对账表、文件就绪和 Prop 65 一节。（样例报告全文目前为英文版。）</p>
+<div class="sample">
+  <h3>Fix Pack —— 样例节选</h3>
+  <p class="cap">结论先行：2 条发现。先修第 1 条。</p>
+
+  <div class="finding">
+    <div class="top"><span class="chip hard">先修</span><span class="fname">标题数字与成分表对不上</span></div>
+    <blockquote>标题：“1300mg Berberine” —— 成分表里该成分标注的是 1,000 mg。1,300 是全部成分行的总量：把复方总量写成了单一成分的含量。</blockquote>
+    <p class="fix"><b>修复：</b>把标题数字改成与成分表中该成分一致 —— 或把标题明确改写成复方总量并标注为复方。</p>
+    <cite>规则：Amazon Seller Central 膳食补充剂政策（文案与事实表一致性）；21 U.S.C. §343；21 CFR 101.36。</cite>
+  </div>
+
+  <div class="finding">
+    <div class="top"><span class="chip med">其次</span><span class="fname">标题里有药物机制类措辞</span></div>
+    <blockquote>标题里还带了 “GLP-1” —— 一类处方药的作用机制，出现在补充剂 Listing 里。</blockquote>
+    <p class="fix"><b>修复：</b>从标题和文案中删除 GLP-1 机制类措辞。</p>
+    <cite>规则：21 CFR 101.93(g)；FTC《健康产品合规指南》（2022）。</cite>
+  </div>
+
+  <div class="finding">
+    <div class="top"><span class="chip unres">未裁定</span><span class="fname">TIC 检测状态 —— 未确定</span></div>
+    <p>这个品类要求通过 Amazon 授权的 TIC 做成品检测。这个状态无法从 Listing 文案公开核查，所以我们不下判断。把检测报告发来，复检就能把它定下来。</p>
+    <cite>按我们的 UNRESOLVED 政策标注为“未确定 —— 需你确认”。</cite>
+  </div>
+
+  <p class="more">完整样例报告（英文）：<a href="../sample-report.html">sample-report.html</a>（网页版 —— 需要 PDF 时可用浏览器「打印 → 另存为 PDF」）</p>
+</div>
+
+<h2>边界，写在明处</h2>
+<div class="bounds">
+  <ul>
+    <li><b>是自动检查，不是法律意见。</b>ClearLane 是对照版本化规则库的软件检查，不替代监管律师。</li>
+    <li><b>没有人工复核档。</b>我们不卖这个。结论来自规则和你的文件；规则定不了的，列入 UNRESOLVED。</li>
+    <li><b>我们不鉴别文件真伪、不替你向 Amazon 或 TIC 提交任何东西、也不保证 Amazon 的决定。</b>向你保证最后一条的人，卖的是别的东西。</li>
+    <li><b>你的文件只属于你。</b>你发来的材料只用于运行你的检查和生成你的报告，别无他用。</li>
+  </ul>
+</div>
+
+</div>
+
+<footer><div class="wrap">
+  ClearLane 由 Haosen Wang 运营，美国威斯康星州 Fitchburg。联系：<a href="mailto:hxw5204@gmail.com">hxw5204@gmail.com</a><br>
+  检查为自动化，报告由软件对照版本化规则库生成。本站任何内容都不是法律意见。<br>
+  © 2026 ClearLane。价格为美元。
+</div></footer>
+
+<script>
+/* 第一方访问计数：无 cookie、无指纹 —— 每次页面浏览只发一个匿名计数，
+   发往我们自己的统计服务。 */
+(function(){try{var i=new Image();i.src="https://grip-stuffy-flyaway.ngrok-free.dev/clearlane/beacon?p=home-zh&t="+Date.now();}catch(e){}})();
+</script>
+</body>
+</html>
